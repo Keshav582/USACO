@@ -14,58 +14,47 @@ int32_t main() {
     setIO("traffic");
     int n; cin >> n;
     vector<vector<int>> v(n, vector<int>(3));
+    int firstNoneIdx = INT_MAX, lastNoneIdx = INT_MIN;
     for(int i=0;i<n;i++) {
         string s; cin >> s;
         if(s=="on") v[i][0] = 0;
         else if(s=="off") v[i][0] = 1;
-        else v[i][0] = 2;
+        else {
+            v[i][0] = 2;
+            firstNoneIdx = min(firstNoneIdx, i);
+            lastNoneIdx = max(lastNoneIdx, i);
+        }
         cin >> v[i][1] >> v[i][2];
     }
-    vector<bool> entryPossible(1001, false), exitPossible(1001, false);
-    for(int entry=0;entry<=1000;entry++) {
-        int currMin = entry, currMax = entry;
-        bool currEntryPossible = true;
-        for(int i=0;i<n;i++) {
-            if(v[i][0]==0) { // on
-                currMin+=v[i][1];
-                currMax+=v[i][2];
-            } else if(v[i][0]==1) { // off
-                currMin-=v[i][2];
-                currMax-=v[i][1];
-            } else {
-                if(currMax<v[i][1] || currMin>v[i][2]) {
-                    currEntryPossible = false;
-                    break;
-                } else {
-                    currMin = max(currMin, v[i][1]);
-                    currMax = min(currMax, v[i][2]);
-                }
-            }
-            if(currMax>1000) currMax = 1000;
-            if(currMin<0) currMin = 0;
-            if(currMin>currMax) {
-                currEntryPossible = false;
-                break;
-            }
-        }
-        if(currEntryPossible) {
-            entryPossible[entry] = true;
-            for(int i=currMin;i<=currMax;i++) exitPossible[i] = true;
+    int startMin = v[lastNoneIdx][1];
+    int startMax = v[lastNoneIdx][2];
+    for(int i=lastNoneIdx;i>=0;i--) {
+        if(v[i][0]==0) {
+            startMin = max(0ll, startMin-v[i][2]);
+            startMax = max(0ll, startMax-v[i][1]);
+        } else if(v[i][0]==1) {
+            startMin = min(1000ll, startMin+v[i][1]);
+            startMax = min(1000ll, startMax+v[i][2]);
+        } else {
+            startMin = max(startMin, v[i][1]);
+            startMax = min(startMax, v[i][2]);
         }
     }
-    int minEntry = INT_MAX, maxEntry = INT_MIN;
-    int minExit = INT_MAX, maxExit = INT_MIN;
-    for(int i=0;i<=1000;i++) {
-        if(entryPossible[i]) {
-            minEntry = min(minEntry, i);
-            maxEntry = i;
-        }
-        if(exitPossible[i]) {
-            minExit = min(minExit, i);
-            maxExit = i;
+    cout << startMin << ' ' << startMax << '\n';
+    int lastMin = v[firstNoneIdx][1];
+    int lastMax = v[firstNoneIdx][2];
+    for(int i=firstNoneIdx;i<n;i++) {
+        if(v[i][0]==0) {
+            lastMin = min(1000ll, lastMin+v[i][1]);
+            lastMax = min(1000ll, lastMax+v[i][2]);
+        } else if(v[i][0]==1) {
+            lastMin = max(0ll, lastMin-v[i][2]);
+            lastMax = max(0ll, lastMax-v[i][1]);
+        } else {
+            lastMin = max(lastMin, v[i][1]);
+            lastMax = min(lastMax, v[i][2]);
         }
     }
-    cout << minEntry << ' ' << maxEntry << '\n';
-    cout << minExit << ' ' << maxExit << '\n';
+    cout << lastMin << ' ' << lastMax << '\n';
     return 0;
 }
