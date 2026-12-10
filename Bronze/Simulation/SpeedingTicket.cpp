@@ -14,22 +14,26 @@ int32_t main() {
     setIO("speeding");
     int n, m;
     cin >> n >> m;
-    vector<int> speedAtEveryPoint(101, 0);
-    int past = 1;
-    for(int i=0;i<n;i++) {
+    vector<pair<int, int>> highway(101);
+    int curr = 1;
+    for (int i=0;i<n;i++) {
+        int len, limit;
+        cin >> len >> limit;
+        for (int j=0;j<len;j++) {
+            highway[curr++].first = limit;
+        }
+    }
+    curr = 1;
+    for (int i=0;i<m;i++) {
         int len, speed;
         cin >> len >> speed;
-        for(int j=past;j<=past+len-1;j++) speedAtEveryPoint[j] = speed;
-        past = past+len;
+        for (int j=0;j<len;j++) {
+            highway[curr++].second = speed;
+        }
     }
     int ans = 0;
-    past = 1;
-    for(int i=0;i<m;i++) {
-        int len, speed;
-        cin >> len >> speed;
-        for(int j=past;j<=past+len-1;j++) ans = max(ans, speed-speedAtEveryPoint[j]);
-        past = past+len;
+    for (int i=1;i<=100;i++) {
+        ans = max(ans, highway[i].second-highway[i].first);
     }
     cout << ans << '\n';
-    return 0;
 }

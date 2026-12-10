@@ -12,15 +12,18 @@ int32_t main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
     setIO("mixmilk");
-    vector<pair<int,int>> v(3);
-    for(int i=0;i<3;i++) cin >> v[i].first >> v[i].second;
-    int turn = 0;
-    for(int i=0;i<100;i++) {
-        int takeOut = min(v[turn].second, v[(turn+1)%3].first-v[(turn+1)%3].second);
-        v[turn].second-=takeOut;
-        v[(turn+1)%3].second+=takeOut;
-        turn = (turn+1)%3;
+    vector<pair<int, int>> buckets(3); // capacity, current
+    for (int i=0;i<3;i++) {
+        cin >> buckets[i].first >> buckets[i].second;
     }
-    for(auto itr:v) cout << itr.second << '\n';
-    return 0;
+    for (int pour=0;pour<100;pour++) {
+        int from = pour%3;
+        int to  = (from+1)%3;
+        int toTransfer = min(buckets[from].second, buckets[to].first-buckets[to].second);
+        buckets[from].second-=toTransfer;
+        buckets[to].second+=toTransfer;
+    }
+    for (auto itr:buckets) {
+        cout << itr.second << '\n';
+    }
 }

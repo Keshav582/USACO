@@ -12,20 +12,23 @@ int32_t main() {
     ios_base::sync_with_stdio(false);
     cin.tie(NULL);
     setIO("shell");
-    int t; cin >> t;
-    vector<vector<int>> inp(t, vector<int>(3));
-    for(int i=0;i<t;i++) cin >> inp[i][0] >> inp[i][1] >> inp[i][2];
-    int ans = 0;
-    for(int initialPos=1;initialPos<=3;initialPos++) {
-        int score = 0;
-        int currentPos = initialPos;
-        for(int i=0;i<t;i++) {
-            if(inp[i][0]==currentPos) currentPos = inp[i][1];
-            else if(inp[i][1]==currentPos) currentPos = inp[i][0];
-            if(currentPos==inp[i][2]) score++;
-        }
-        ans = max(ans, score);
+    int n; cin >> n;
+    vector<vector<int>> swaps(n, vector<int>(3));
+    for (int i=0;i<n;i++) {
+        cin >> swaps[i][0] >> swaps[i][1] >> swaps[i][2];
     }
-    cout << ans << '\n';
-    return 0;
+    int maxScore = 0;
+    for (int initPos=1;initPos<=3;initPos++) {
+        int curr = initPos;
+        int score = 0;
+        for (int i=0;i<n;i++) {
+            if (swaps[i][0]==curr) curr = swaps[i][1];
+            else if (swaps[i][1]==curr) curr = swaps[i][0];
+            if (curr == swaps[i][2]) {
+                score++;
+            }
+        }
+        maxScore = max(maxScore, score);
+    }
+    cout << maxScore << '\n';
 }
